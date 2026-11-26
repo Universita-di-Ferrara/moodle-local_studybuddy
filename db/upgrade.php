@@ -46,5 +46,9 @@ function xmldb_local_studybuddy_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2026112000, 'local', 'studybuddy');
     }
 
+    if ($oldversion < 2026112600) {
+        upgrade_plugin_savepoint(true, 2026112600, 'local', 'studybuddy');
+    }
+
     return true;
 }
