@@ -56,4 +56,14 @@ $tasks = [
         'dayofweek' => '0',
         'disabled' => 1,
     ],
+    [
+        'classname' => '\local_studybuddy\task\recover_stale_sync_jobs',
+        'blocking' => 0,
+        'minute' => '*/5',
+        'hour' => '*',
+        'day' => '*',
+        'month' => '*',
+        'dayofweek' => '*',
+        'disabled' => 0,
+    ],
 ];
