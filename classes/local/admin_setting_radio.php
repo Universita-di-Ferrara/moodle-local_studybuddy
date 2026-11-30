@@ -48,16 +48,16 @@ class admin_setting_radio extends \admin_setting_configselect {
             if ($this->is_readonly()) {
                 $attributes['disabled'] = 'disabled';
             }
-            $items .= html_writer::div(
-                html_writer::empty_tag('input', $attributes) . ' ' .
-                    html_writer::tag('label', $label, ['for' => $id]),
+            $items .= \html_writer::div(
+                \html_writer::empty_tag('input', $attributes) . ' ' .
+                    \html_writer::tag('label', $label, ['for' => $id]),
                 'form-check'
             );
         }
 
-        $group = html_writer::tag(
+        $group = \html_writer::tag(
             'fieldset',
-            html_writer::tag('legend', $this->visiblename, ['class' => 'visually-hidden']) . $items,
+            \html_writer::tag('legend', $this->visiblename, ['class' => 'visually-hidden']) . $items,
             ['class' => 'form-check-group']
         );
 
