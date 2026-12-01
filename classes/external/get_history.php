@@ -57,6 +57,7 @@ class get_history extends external_api {
         $context = \context_course::instance((int)$chat->courseid);
         self::validate_context($context);
         \local_studybuddy\local\course_availability::require_enabled((int)$chat->courseid);
+        require_capability('local/studybuddy:chat', $context);
 
         return [
             'messages' => $service->get_history(

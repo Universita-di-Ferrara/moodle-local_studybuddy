@@ -33,6 +33,7 @@ $functions = [
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
+        'capabilities' => 'local/studybuddy:chat',
     ],
     'local_studybuddy_send_message' => [
         'classname' => 'local_studybuddy\external\send_message',
@@ -41,6 +42,7 @@ $functions = [
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
+        'capabilities' => 'local/studybuddy:chat',
     ],
     'local_studybuddy_get_history' => [
         'classname' => 'local_studybuddy\external\get_history',
@@ -49,6 +51,7 @@ $functions = [
         'type' => 'read',
         'ajax' => true,
         'loginrequired' => true,
+        'capabilities' => 'local/studybuddy:chat',
     ],
     'local_studybuddy_sync_course' => [
         'classname' => 'local_studybuddy\external\sync_course',
@@ -57,6 +60,7 @@ $functions = [
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
+        'capabilities' => 'local/studybuddy:managesources',
     ],
     'local_studybuddy_get_sync_status' => [
         'classname' => 'local_studybuddy\external\get_sync_status',
@@ -65,6 +69,8 @@ $functions = [
         'type' => 'read',
         'ajax' => true,
         'loginrequired' => true,
+        'capabilities' => 'local/studybuddy:chat, local/studybuddy:practice, local/studybuddy:generate, ' .
+            'local/studybuddy:review, local/studybuddy:publish, local/studybuddy:managesources',
     ],
     'local_studybuddy_toggle_source' => [
         'classname' => 'local_studybuddy\external\toggle_source',
@@ -73,5 +79,6 @@ $functions = [
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
+        'capabilities' => 'local/studybuddy:managesources',
     ],
 ];

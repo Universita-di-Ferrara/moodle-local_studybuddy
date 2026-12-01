@@ -62,6 +62,7 @@ class send_message extends external_api {
         $context = \context_course::instance((int)$chat->courseid);
         self::validate_context($context);
         \local_studybuddy\local\course_availability::require_enabled((int)$chat->courseid);
+        require_capability('local/studybuddy:chat', $context);
 
         $message = trim(clean_param($params['message'], PARAM_TEXT));
         if ($message === '') {

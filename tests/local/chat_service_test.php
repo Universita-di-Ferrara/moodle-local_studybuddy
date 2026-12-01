@@ -54,4 +54,27 @@ final class chat_service_test extends \advanced_testcase {
         $this->assertStringContainsString('Second', $history[0]['content']);
         $this->assertStringContainsString('Third', $history[1]['content']);
     }
+
+    /**
+     * A user with course chat access cannot read another user's session chat.
+     *
+     * @return void
+     */
+    public function test_chat_is_private_to_its_owner(): void {
+        global $SESSION;
+
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $owner = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $otheruser = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        unset($SESSION->local_studybuddy_chats);
+
+        $service = new chat_service();
+        $this->setUser($owner);
+        $chat = $service->create_chat((int)$course->id, (int)$owner->id);
+
+        $this->setUser($otheruser);
+        $this->expectException(\required_capability_exception::class);
+        $service->get_chat((int)$chat->id, (int)$otheruser->id);
+    }
 }
