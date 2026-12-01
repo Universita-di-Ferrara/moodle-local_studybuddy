@@ -516,6 +516,7 @@ $string['task:completepractice'] = 'StudyBuddy practice generation {$a} complete
 $string['task:index_course_content'] = 'Index StudyBuddy course content';
 $string['task:process_pending_generation'] = 'Process pending StudyBuddy AI generation';
 $string['task:process_pending_sync'] = 'Process pending StudyBuddy corpus sync';
+$string['task:recoverstalesyncjobs'] = 'Recover stale StudyBuddy corpus sync jobs';
 $string['task:reindex_course'] = 'Reindex StudyBuddy course content';
 $string['task:startdraft'] = 'Starting StudyBuddy draft generation {$a}...';
 $string['task:startpractice'] = 'Starting StudyBuddy practice generation {$a}...';

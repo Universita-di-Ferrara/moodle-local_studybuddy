@@ -217,8 +217,6 @@ class source_service {
     public function get_sync_status(int $courseid, int $userid = 0): array {
         global $DB;
 
-        $this->recover_stale_jobs($courseid);
-
         $provider = $this->get_provider_name();
         $latestjob = $this->get_latest_sync_job($courseid, $provider);
         $store = $DB->get_record('local_studybuddy_stores', [
@@ -286,11 +284,6 @@ class source_service {
             $failedfiles === 0 &&
             in_array($status, ['syncing', 'in_progress'], true)
         ) {
-            $store->status = 'completed';
-            $store->laststatuscheck = time();
-            $store->lasterror = null;
-            $store->timemodified = time();
-            $DB->update_record('local_studybuddy_stores', $store);
             $status = 'ready';
         }
 
@@ -398,30 +391,48 @@ class source_service {
     /**
      * Recover sync jobs that look stuck after a failed worker process.
      *
-     * @param int $courseid Course id.
-     * @return void
+     * @param int|null $courseid Course id, or null to recover jobs for every course.
+     * @return int Number of jobs recovered.
      */
-    private function recover_stale_jobs(int $courseid): void {
+    public function recover_stale_jobs(?int $courseid = null): int {
         global $DB;
 
         $threshold = time() - self::STALE_JOB_THRESHOLD;
-        $records = $DB->get_records_select(
-            'local_studybuddy_syncjob',
-            'courseid = :courseid AND status = :status AND started_at < :threshold',
-            ['courseid' => $courseid, 'status' => 'running', 'threshold' => $threshold]
-        );
+        $where = 'status = :status AND started_at < :threshold';
+        $params = ['status' => 'running', 'threshold' => $threshold];
+        if ($courseid !== null) {
+            $where .= ' AND courseid = :courseid';
+            $params['courseid'] = $courseid;
+        }
+        $records = $DB->get_records_select('local_studybuddy_syncjob', $where, $params, 'id ASC', 'id');
         if (empty($records)) {
-            return;
+            return 0;
         }
 
         $now = time();
-        foreach ($records as $record) {
-            $record->status = 'failed';
-            $record->finished_at = $now;
-            $record->error_text = get_string('sync:stalejob', 'local_studybuddy');
-            $record->timemodified = $now;
-            $DB->update_record('local_studybuddy_syncjob', $record);
+        $recovered = 0;
+        foreach (array_keys($records) as $jobid) {
+            $DB->execute(
+                'UPDATE {local_studybuddy_syncjob}
+                    SET status = :failed, finished_at = :finishedat, error_text = :error,
+                        timemodified = :timemodified
+                  WHERE id = :id AND status = :running AND started_at < :threshold',
+                [
+                    'failed' => 'failed',
+                    'finishedat' => $now,
+                    'error' => get_string('sync:stalejob', 'local_studybuddy'),
+                    'timemodified' => $now,
+                    'id' => (int)$jobid,
+                    'running' => 'running',
+                    'threshold' => $threshold,
+                ]
+            );
+            if ($DB->get_field('local_studybuddy_syncjob', 'status', ['id' => (int)$jobid]) === 'failed') {
+                $recovered++;
+            }
         }
+
+        return $recovered;
     }
 
     /**
