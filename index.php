@@ -26,6 +26,7 @@
 require_once(__DIR__ . '/../../config.php');
 
 $courseid = required_param('courseid', PARAM_INT);
+require_login();
 $course = $DB->get_record('course', ['id' => $courseid], '*', MUST_EXIST);
 $context = context_course::instance($courseid);
 
@@ -42,9 +43,9 @@ if (has_capability('local/studybuddy:practice', $context)) {
 
 if (
     has_any_capability([
-    'local/studybuddy:generate',
-    'local/studybuddy:review',
-    'local/studybuddy:publish',
+        'local/studybuddy:generate',
+        'local/studybuddy:review',
+        'local/studybuddy:publish',
     ], $context)
 ) {
     redirect(new moodle_url('/local/studybuddy/teacher.php', ['courseid' => $courseid]));

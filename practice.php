@@ -32,6 +32,7 @@ use local_studybuddy\output\navigation;
 use local_studybuddy\output\renderer;
 
 $courseid = required_param('courseid', PARAM_INT);
+require_login();
 $course = $DB->get_record('course', ['id' => $courseid], '*', MUST_EXIST);
 $context = context_course::instance($courseid);
 
@@ -90,7 +91,8 @@ $evaluation = null;
 $selectedpractice = null;
 
 $formdata = data_submitted();
-if ($formdata && confirm_sesskey()) {
+if ($formdata) {
+    require_sesskey();
     $action = optional_param('action', '', PARAM_ALPHA);
 
     if ($action === 'generate' && $generationdisabled) {

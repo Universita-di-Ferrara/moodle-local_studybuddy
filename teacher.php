@@ -405,6 +405,7 @@ function local_studybuddy_prepare_recent_drafts_for_template(
 }
 
 $courseid = required_param('courseid', PARAM_INT);
+require_login();
 $course = $DB->get_record('course', ['id' => $courseid], '*', MUST_EXIST);
 $context = context_course::instance($courseid);
 
@@ -472,7 +473,8 @@ $openquestionindex = -1;
 $openflashcardindex = -1;
 
 $formdata = data_submitted();
-if ($formdata && confirm_sesskey()) {
+if ($formdata) {
+    require_sesskey();
     $action = optional_param('action', '', PARAM_ALPHA);
     $deleteitem = optional_param('deleteitem', -1, PARAM_INT);
     if ($deleteitem >= 0) {
@@ -531,7 +533,11 @@ if ($formdata && confirm_sesskey()) {
         $activetab = 'review';
         $draftid = required_param('draftid', PARAM_INT);
         $deleteindex = $deleteitem;
-        $draft = $DB->get_record('local_studybuddy_drafts', ['id' => $draftid, 'courseid' => $courseid], '*', MUST_EXIST);
+        $draft = $DB->get_record('local_studybuddy_drafts', [
+            'id' => $draftid,
+            'courseid' => $courseid,
+            'userid' => $USER->id,
+        ], '*', MUST_EXIST);
         if (in_array($draft->status, ['pending', 'running', 'failed'], true)) {
             throw new moodle_exception('generationnotready', 'local_studybuddy');
         }
@@ -607,7 +613,11 @@ if ($formdata && confirm_sesskey()) {
         $activetab = 'review';
         require_capability('local/studybuddy:review', $context);
         $draftid = required_param('draftid', PARAM_INT);
-        $draft = $DB->get_record('local_studybuddy_drafts', ['id' => $draftid, 'courseid' => $courseid], '*', MUST_EXIST);
+        $draft = $DB->get_record('local_studybuddy_drafts', [
+            'id' => $draftid,
+            'courseid' => $courseid,
+            'userid' => $USER->id,
+        ], '*', MUST_EXIST);
         $DB->delete_records('local_studybuddy_drafts', ['id' => $draft->id]);
         $message = get_string('draftdeleted', 'local_studybuddy', format_string($draft->title));
         $draft = null;
@@ -618,7 +628,11 @@ if ($formdata && confirm_sesskey()) {
         $activetab = 'review';
         require_capability('local/studybuddy:review', $context);
         $draftid = required_param('draftid', PARAM_INT);
-        $sourcedraft = $DB->get_record('local_studybuddy_drafts', ['id' => $draftid, 'courseid' => $courseid], '*', MUST_EXIST);
+        $sourcedraft = $DB->get_record('local_studybuddy_drafts', [
+            'id' => $draftid,
+            'courseid' => $courseid,
+            'userid' => $USER->id,
+        ], '*', MUST_EXIST);
         if (in_array($sourcedraft->status, ['pending', 'running', 'failed'], true)) {
             throw new moodle_exception('generationnotready', 'local_studybuddy');
         }
@@ -636,7 +650,11 @@ if ($formdata && confirm_sesskey()) {
 }
 
 if (!$draft && $draftid && !$skipdraftautoload) {
-    $draft = $DB->get_record('local_studybuddy_drafts', ['id' => $draftid, 'courseid' => $courseid]);
+    $draft = $DB->get_record('local_studybuddy_drafts', [
+        'id' => $draftid,
+        'courseid' => $courseid,
+        'userid' => $USER->id,
+    ]);
 }
 
 $requestedtab = optional_param('tab', '', PARAM_ALPHA);
@@ -672,7 +690,7 @@ $pluginoutput = $PAGE->get_renderer('local_studybuddy');
 
 $recentdrafts = $DB->get_records(
     'local_studybuddy_drafts',
-    ['courseid' => $courseid],
+    ['courseid' => $courseid, 'userid' => $USER->id],
     'timemodified DESC',
     'id, activitytype, status, title, publishedcmid, timemodified',
     0,
