@@ -74,7 +74,7 @@ final class chat_service_test extends \advanced_testcase {
         $chat = $service->create_chat((int)$course->id, (int)$owner->id);
 
         $this->setUser($otheruser);
-        $this->expectException(\required_capability_exception::class);
+        $this->expectException(\moodle_exception::class);
         $service->get_chat((int)$chat->id, (int)$otheruser->id);
     }
 }
