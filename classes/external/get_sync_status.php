@@ -56,8 +56,12 @@ class get_sync_status extends external_api {
         \local_studybuddy\local\course_availability::require_enabled((int)$params['courseid']);
         if (
             !has_any_capability([
-            'local/studybuddy:chat',
-            'local/studybuddy:managesources',
+                'local/studybuddy:chat',
+                'local/studybuddy:practice',
+                'local/studybuddy:generate',
+                'local/studybuddy:review',
+                'local/studybuddy:publish',
+                'local/studybuddy:managesources',
             ], $context)
         ) {
             require_capability('local/studybuddy:chat', $context);
