@@ -62,6 +62,7 @@ final class provider_test extends \advanced_testcase {
             'timecreated' => $now,
             'timemodified' => $now,
         ]);
+        $draftids = [];
         foreach ([$chatid, $otherchatid] as $id) {
             $DB->insert_record('local_studybuddy_messages', (object)[
                 'chatid' => $id,
@@ -85,7 +86,7 @@ final class provider_test extends \advanced_testcase {
                 'timemodified' => $now,
                 'expiresat' => $now + DAYSECS,
             ]);
-            $DB->insert_record('local_studybuddy_drafts', (object)[
+            $draftids[$recorduser->id] = $DB->insert_record('local_studybuddy_drafts', (object)[
                 'courseid' => $course->id,
                 'userid' => $recorduser->id,
                 'activitytype' => 'quiz',
@@ -115,8 +116,20 @@ final class provider_test extends \advanced_testcase {
             ]);
         }
 
+        $filestorage = get_file_storage();
+        foreach ([$user, $otheruser] as $recorduser) {
+            $filestorage->create_file_from_string([
+                'contextid' => $coursecontext->id,
+                'component' => 'local_studybuddy',
+                'filearea' => 'h5p_package',
+                'itemid' => $draftids[$recorduser->id],
+                'filepath' => '/',
+                'filename' => 'flashcards.h5p',
+            ], 'temporary package');
+        }
+
         $contexts = provider::get_contexts_for_userid((int)$user->id);
-        $this->assertSame([$coursecontext->id], $contexts->get_contextids());
+        $this->assertSame([(string)$coursecontext->id], $contexts->get_contextids());
 
         provider::delete_data_for_user(new approved_contextlist($user, 'local_studybuddy', [$coursecontext->id]));
 
@@ -125,10 +138,26 @@ final class provider_test extends \advanced_testcase {
         $this->assertFalse($DB->record_exists('local_studybuddy_practice', ['userid' => $user->id]));
         $this->assertFalse($DB->record_exists('local_studybuddy_drafts', ['userid' => $user->id]));
         $this->assertFalse($DB->record_exists('local_studybuddy_usage', ['userid' => $user->id]));
+        $this->assertFalse($filestorage->file_exists(
+            $coursecontext->id,
+            'local_studybuddy',
+            'h5p_package',
+            $draftids[$user->id],
+            '/',
+            'flashcards.h5p'
+        ));
         $this->assertTrue($DB->record_exists('local_studybuddy_chats', ['id' => $otherchatid]));
         $this->assertTrue($DB->record_exists('local_studybuddy_messages', ['chatid' => $otherchatid]));
         $this->assertTrue($DB->record_exists('local_studybuddy_practice', ['userid' => $otheruser->id]));
         $this->assertTrue($DB->record_exists('local_studybuddy_drafts', ['userid' => $otheruser->id]));
         $this->assertTrue($DB->record_exists('local_studybuddy_usage', ['userid' => $otheruser->id]));
+        $this->assertTrue($filestorage->file_exists(
+            $coursecontext->id,
+            'local_studybuddy',
+            'h5p_package',
+            $draftids[$otheruser->id],
+            '/',
+            'flashcards.h5p'
+        ));
     }
 }
