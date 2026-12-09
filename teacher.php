@@ -224,6 +224,11 @@ function local_studybuddy_prepare_draft_questions_for_template(array $draftdata)
                 'index' => $answerindex,
                 'questionindex' => $questionindex,
                 'letter' => chr(65 + $answerindex),
+                'answerlabel' => get_string(
+                    'answertextlabel',
+                    'local_studybuddy',
+                    chr(65 + $answerindex)
+                ),
                 'text' => (string)($answer['text'] ?? ''),
                 'checked' => $answerindex === $correctanswer,
                 'correctanswerchoice' => get_string('correctanswerchoice', 'local_studybuddy'),

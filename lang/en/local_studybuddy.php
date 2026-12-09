@@ -37,6 +37,7 @@ $string['addansweroption'] = 'Add answer option';
 $string['addquestion'] = 'Add question';
 $string['answeroptionshelp'] = 'Edit the answer texts and select "Set as correct" next to the option that should be correct for publication.';
 $string['answeroptionslabel'] = 'Answer options';
+$string['answertextlabel'] = 'Answer {$a}';
 $string['assistanttyping'] = 'StudyBuddy is writing...';
 $string['autosavedhint'] = 'Your changes are saved automatically.';
 $string['backtoactivities'] = 'Back to activities';

@@ -20,8 +20,7 @@ Feature: StudyBuddy accessibility
   @javascript @accessibility
   Scenario: Student uses chat and practice at mobile width
     Given I log in as "student1"
-    And I am on "Course 1" course homepage
-    When I follow "Study Buddy"
+    When I open the StudyBuddy chat page for course "Course 1"
     Then I should see "Chat with course sources"
     And the page should meet accessibility standards with "wcag143" extra tests
     And I change viewport size to "mobile"
@@ -36,9 +35,11 @@ Feature: StudyBuddy accessibility
     Given the following "local_studybuddy > drafts" exist:
       | course | user | title | activitytype | resultjson |
       | C1 | teacher1 | Accessibility draft | quiz | {"questions":[{"type":"multichoice","questiontext":"Which option is correct?","answers":[{"text":"Correct answer","fraction":100},{"text":"Another answer","fraction":0}],"feedback":"Review the course material."}]} |
+    And the following "permission overrides" exist:
+      | capability | permission | role | contextlevel | reference |
+      | local/studybuddy:review | Allow | editingteacher | Course | C1 |
     And I log in as "teacher1"
     When I open the StudyBuddy teacher page for course "Course 1"
-    And I follow "Review and preview"
     And I follow "Review"
     And I follow "Edit question"
     And I click on "button[aria-label='Preview mode']" "css_element"

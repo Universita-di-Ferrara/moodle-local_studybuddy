@@ -38,7 +38,7 @@ class behat_local_studybuddy extends behat_base {
     /**
      * Open a StudyBuddy page using the course name rather than a fixed course id.
      *
-     * @When /^I open the StudyBuddy (?P<page_type>teacher|practice) page for course "(?P<course_name_string>(?:[^"]|\\")*)"$/
+     * @When /^I open the StudyBuddy (?P<page_type>chat|teacher|practice) page for course "(?P<course_name_string>(?:[^"]|\\")*)"$/
      * @param string $pagetype Page type.
      * @param string $coursename Course full name.
      * @return void

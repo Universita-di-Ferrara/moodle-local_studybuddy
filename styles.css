@@ -528,6 +528,10 @@
     transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
+.local-studybuddy-activity-choice-description {
+    color: var(--studybuddy-muted);
+}
+
 .local-studybuddy-activity-choice:hover {
     background: var(--studybuddy-surface-muted);
 }
