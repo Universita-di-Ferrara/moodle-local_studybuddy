@@ -26,7 +26,7 @@ Feature: StudyBuddy accessibility
     And the page should meet accessibility standards with "wcag143" extra tests
     And I change viewport size to "mobile"
     And "[data-region='studybuddy-chat']" "css_element" should exist
-    And I follow "Temporary AI practice"
+    When I open the StudyBuddy practice page for course "Course 1"
     And I should see "Temporary AI practice"
     And "#id_query" "css_element" should exist
     And the page should meet accessibility standards with "wcag143" extra tests
@@ -37,7 +37,7 @@ Feature: StudyBuddy accessibility
       | course | user | title | activitytype | resultjson |
       | C1 | teacher1 | Accessibility draft | quiz | {"questions":[{"type":"multichoice","questiontext":"Which option is correct?","answers":[{"text":"Correct answer","fraction":100},{"text":"Another answer","fraction":0}],"feedback":"Review the course material."}]} |
     And I log in as "teacher1"
-    When I visit "/local/studybuddy/teacher.php?courseid=2"
+    When I open the StudyBuddy teacher page for course "Course 1"
     And I follow "Review and preview"
     And I follow "Review"
     And I follow "Edit question"
