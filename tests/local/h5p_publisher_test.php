@@ -28,6 +28,60 @@ namespace local_studybuddy\local;
  */
 final class h5p_publisher_test extends \advanced_testcase {
     /**
+     * Publishing creates a normal H5P activity and cleans temporary packages.
+     *
+     * @return void
+     */
+    public function test_publishes_flashcards_and_cleans_temporary_files(): void {
+        global $CFG, $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $DB->insert_record('h5p_libraries', (object)[
+            'machinename' => 'H5P.Dialogcards',
+            'title' => 'Dialog Cards',
+            'majorversion' => 1,
+            'minorversion' => 0,
+            'patchversion' => 0,
+            'runnable' => 1,
+            'embedtypes' => 'div',
+            'enabled' => 1,
+        ]);
+        $draftid = (int)$DB->insert_record('local_studybuddy_drafts', (object)[
+            'courseid' => $course->id,
+            'userid' => 2,
+            'activitytype' => 'h5p_flashcards',
+            'title' => 'Review cards',
+            'prompttext' => 'Make flashcards',
+            'resultjson' => json_encode(['flashcards' => [['front' => 'Question', 'back' => 'Answer']]]),
+            'status' => 'reviewed',
+            'metadata' => '{}',
+            'timecreated' => time(),
+            'timemodified' => time(),
+        ]);
+
+        $moduleinfo = (new h5p_publisher())->publish_flashcards($draftid);
+
+        $draft = $DB->get_record('local_studybuddy_drafts', ['id' => $draftid], '*', MUST_EXIST);
+        $this->assertSame('published', $draft->status);
+        $this->assertSame((int)$moduleinfo->coursemodule, (int)$draft->publishedcmid);
+        $this->assertTrue($DB->record_exists('course_modules', [
+            'id' => $moduleinfo->coursemodule,
+            'course' => $course->id,
+        ]));
+        $this->assertSame([], glob($CFG->tempdir . '/local_studybuddy/h5p_*') ?: []);
+        $this->assertFalse(get_file_storage()->file_exists(
+            \context_course::instance((int)$course->id)->id,
+            'local_studybuddy',
+            'h5p_package',
+            $draftid,
+            '/',
+            'Review cards.h5p'
+        ));
+    }
+
+    /**
      * A student cannot publish a valid flashcards draft.
      *
      * @return void
