@@ -1,7 +1,7 @@
 .local-studybuddy-shell,
 .local-studybuddy-page {
     --studybuddy-ink: var(--body-color, #21313c);
-    --studybuddy-muted: #7f7f7f;
+    --studybuddy-muted: #626b73;
     --studybuddy-line: #d9e1e7;
     --studybuddy-panel: #fff;
     --studybuddy-accent: var(--primary, #0f6cbf);
