@@ -25,10 +25,10 @@ Feature: StudyBuddy accessibility
     Then I should see "Chat with course sources"
     And the page should meet accessibility standards with "wcag143" extra tests
     And I change viewport size to "mobile"
-    And the "studybuddy-chat" "region" should exist
+    And "[data-region='studybuddy-chat']" "css_element" should exist
     And I follow "Temporary AI practice"
     And I should see "Temporary AI practice"
-    And the "#id_query" "css_element" should exist
+    And "#id_query" "css_element" should exist
     And the page should meet accessibility standards with "wcag143" extra tests
 
   @javascript @accessibility
@@ -37,19 +37,17 @@ Feature: StudyBuddy accessibility
       | course | user | title | activitytype | resultjson |
       | C1 | teacher1 | Accessibility draft | quiz | {"questions":[{"type":"multichoice","questiontext":"Which option is correct?","answers":[{"text":"Correct answer","fraction":100},{"text":"Another answer","fraction":0}],"feedback":"Review the course material."}]} |
     And I log in as "teacher1"
-    And I am on "Course 1" course homepage
-    When I follow "Study Buddy"
-    And I follow "Teacher StudyBuddy studio"
+    When I visit "/local/studybuddy/teacher.php?courseid=2"
     And I follow "Review and preview"
     And I follow "Review"
     And I follow "Edit question"
     And I click on "button[aria-label='Preview mode']" "css_element"
-    Then the "#local-studybuddy-question-preview-0" "css_element" should be visible
+    Then "#local-studybuddy-question-preview-0" "css_element" should be visible
     And the focused element is "#local-studybuddy-question-preview-0" "css_element"
     And the "role" attribute of "#local-studybuddy-question-preview-0" "css_element" should be set
     And the "aria-labelledby" attribute of "#local-studybuddy-question-preview-0" "css_element" should be set
     And the "aria-modal" attribute of "#local-studybuddy-question-preview-0" "css_element" should be set
     And the page should meet accessibility standards with "wcag143" extra tests
     And I press the escape key
-    And the "#local-studybuddy-question-preview-0" "css_element" should not be visible
+    And "#local-studybuddy-question-preview-0" "css_element" should not be visible
     And the focused element is "button[aria-controls='local-studybuddy-question-preview-0']" "css_element"
