@@ -138,14 +138,7 @@ class async_generation_service {
     public function process_practice(int $practiceid): void {
         global $DB;
 
-        $claimed = $DB->set_field_select(
-            'local_studybuddy_practice',
-            'status',
-            'running',
-            'id = :id AND status = :pending',
-            ['id' => $practiceid, 'pending' => 'pending']
-        );
-        if (!$claimed) {
+        if (!$this->claim_pending_record('local_studybuddy_practice', $practiceid)) {
             return;
         }
         $practice = $DB->get_record('local_studybuddy_practice', ['id' => $practiceid], '*', MUST_EXIST);
@@ -181,14 +174,7 @@ class async_generation_service {
     public function process_draft(int $draftid): void {
         global $DB;
 
-        $claimed = $DB->set_field_select(
-            'local_studybuddy_drafts',
-            'status',
-            'running',
-            'id = :id AND status = :pending',
-            ['id' => $draftid, 'pending' => 'pending']
-        );
-        if (!$claimed) {
+        if (!$this->claim_pending_record('local_studybuddy_drafts', $draftid)) {
             return;
         }
         $draft = $DB->get_record('local_studybuddy_drafts', ['id' => $draftid], '*', MUST_EXIST);
@@ -407,5 +393,35 @@ class async_generation_service {
             'metadata' => json_encode(['params' => $params, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE),
             'timemodified' => time(),
         ]);
+    }
+
+    /**
+     * Atomically claim a pending generation record for processing.
+     *
+     * @param string $table Database table; only plugin generation tables are accepted.
+     * @param int $id Record id.
+     * @return bool Whether this caller claimed the record.
+     */
+    private function claim_pending_record(string $table, int $id): bool {
+        global $DB;
+
+        if (!in_array($table, ['local_studybuddy_practice', 'local_studybuddy_drafts'], true)) {
+            throw new \coding_exception('Unsupported generation table.');
+        }
+
+        $transaction = $DB->start_delegated_transaction();
+        $record = $DB->get_record_sql(
+            "SELECT id, status FROM {{$table}} WHERE id = :id FOR UPDATE",
+            ['id' => $id]
+        );
+        if (!$record || $record->status !== 'pending') {
+            $transaction->allow_commit();
+            return false;
+        }
+
+        $DB->set_field($table, 'status', 'running', ['id' => $id]);
+        $transaction->allow_commit();
+
+        return true;
     }
 }

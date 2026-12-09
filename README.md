@@ -93,3 +93,20 @@ Temporary practice data and teacher drafts are stored in Moodle plugin tables. T
 ## Backup And Restore
 
 StudyBuddy v1 does not define a custom activity module and does not add plugin-specific backup steps. Published quizzes are native Moodle quiz activities and follow Moodle quiz backup/restore behavior.
+
+## Quality checks
+
+The GitHub Actions workflow runs Moodle Plugin CI against Moodle 4.5 with PHP 8.1–8.3 and MariaDB/PostgreSQL. To reproduce the main checks locally from the Moodle root after installing `moodle-plugin-ci`:
+
+```bash
+moodle-plugin-ci phplint
+moodle-plugin-ci phpcs --standard=moodle-extra --max-warnings 0
+moodle-plugin-ci phpdoc --max-warnings 0
+moodle-plugin-ci validate
+moodle-plugin-ci savepoints
+moodle-plugin-ci grunt --max-lint-warnings 0
+moodle-plugin-ci phpunit --fail-on-warning
+moodle-plugin-ci behat --profile chrome --scss-deprecations
+```
+
+Initialise the PHPUnit test database with `php admin/tool/phpunit/cli/init.php` when setting up the environment or after changing Moodle versions. The initialization resets the dedicated PHPUnit database.
