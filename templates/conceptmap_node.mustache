@@ -27,13 +27,13 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
     Example context (json): {}
 }}
-<li class="mt-2" role="treeitem" aria-level="{{level}}">
+<li class="mt-2">
     <strong>{{label}}</strong>
     {{#hasdescription}}
         <p class="mt-1 mb-0">{{description}}</p>
     {{/hasdescription}}
     {{#haschildren}}
-        <ol role="group">
+        <ol>
             {{#children}}
                 {{> local_studybuddy/conceptmap_node}}
             {{/children}}
