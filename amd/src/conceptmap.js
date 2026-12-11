@@ -138,7 +138,7 @@ define(['local_studybuddy/mindelixir'], function(MindElixirLoader) {
 
         Promise.resolve(mind.init(data)).then(function() {
             if (canvas._studybuddyRenderId !== renderid) {
-                return;
+                return null;
             }
             if (typeof onReady === 'function') {
                 onReady(mind);
@@ -150,6 +150,7 @@ define(['local_studybuddy/mindelixir'], function(MindElixirLoader) {
                     canvas.setAttribute('aria-busy', 'false');
                 });
             });
+            return true;
         }).catch(function(error) {
             if (canvas._studybuddyRenderId !== renderid) {
                 return;
