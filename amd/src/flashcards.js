@@ -56,6 +56,7 @@ define(['core/templates'], function(Templates) {
             }
 
             var progress = container.querySelector('[data-region="flashcard-progress"]');
+            var flashcard = container.querySelector('.local-studybuddy-flashcard');
             var front = container.querySelector('[data-region="flashcard-front"]');
             var back = container.querySelector('[data-region="flashcard-back"]');
             var answer = container.querySelector('[data-region="flashcard-answer"]');
@@ -67,6 +68,8 @@ define(['core/templates'], function(Templates) {
             var hideLabel = container.dataset.hideLabel || 'Hide answer';
             var hintLabel = container.dataset.hintLabel || 'Hint';
             var citationsLabel = container.dataset.citationsLabel || 'Sources';
+            var pointerState = null;
+            var isAnimating = false;
 
             if (!cards.length) {
                 return;
@@ -112,6 +115,170 @@ define(['core/templates'], function(Templates) {
                 return renderMeta(card, sequence);
             };
 
+            var moveToCard = function(nextIndex) {
+                if (isAnimating || nextIndex < 0 || nextIndex >= cards.length || nextIndex === index) {
+                    return Promise.resolve();
+                }
+
+                index = nextIndex;
+                return render().catch(window.console.error);
+            };
+
+            var clearDragStyles = function() {
+                if (!flashcard) {
+                    return;
+                }
+                flashcard.classList.remove('is-dragging', 'is-exiting');
+                flashcard.style.transform = '';
+                flashcard.style.opacity = '';
+            };
+
+            var releasePointerCapture = function(pointerId) {
+                if (!flashcard || typeof flashcard.hasPointerCapture !== 'function' ||
+                        !flashcard.hasPointerCapture(pointerId)) {
+                    return;
+                }
+
+                try {
+                    flashcard.releasePointerCapture(pointerId);
+                } catch (error) {
+                    // The browser may already have released capture after a pointer cancellation.
+                }
+            };
+
+            var cancelDrag = function() {
+                if (pointerState) {
+                    var pointerId = pointerState.id;
+                    pointerState = null;
+                    releasePointerCapture(pointerId);
+                }
+                clearDragStyles();
+            };
+
+            var startDrag = function(event) {
+                if (!flashcard || event.button !== 0 || pointerState ||
+                        event.target.closest('button, a, input, textarea, select, [contenteditable="true"]')) {
+                    return;
+                }
+
+                pointerState = {
+                    id: event.pointerId,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    deltaX: 0,
+                    dragging: false,
+                    vertical: false
+                };
+
+                if (typeof flashcard.setPointerCapture === 'function') {
+                    try {
+                        flashcard.setPointerCapture(event.pointerId);
+                    } catch (error) {
+                        pointerState = null;
+                    }
+                }
+            };
+
+            var moveDrag = function(event) {
+                if (!pointerState || pointerState.id !== event.pointerId || pointerState.vertical) {
+                    return;
+                }
+
+                var deltaX = event.clientX - pointerState.startX;
+                var deltaY = event.clientY - pointerState.startY;
+
+                if (!pointerState.dragging && Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 8) {
+                    return;
+                }
+
+                if (!pointerState.dragging && Math.abs(deltaY) > Math.abs(deltaX)) {
+                    pointerState.vertical = true;
+                    return;
+                }
+
+                pointerState.dragging = true;
+                pointerState.deltaX = deltaX;
+                flashcard.classList.add('is-dragging');
+                flashcard.style.transform = 'translateX(' + deltaX + 'px)';
+                flashcard.style.opacity = String(Math.max(0.45, 1 - Math.abs(deltaX) / 420));
+                event.preventDefault();
+            };
+
+            var finishDrag = function(event, cancelled) {
+                if (!pointerState || pointerState.id !== event.pointerId) {
+                    return;
+                }
+
+                var finished = pointerState;
+                pointerState = null;
+                releasePointerCapture(finished.id);
+                flashcard.classList.remove('is-dragging');
+
+                if (cancelled || !finished.dragging) {
+                    clearDragStyles();
+                    return;
+                }
+
+                var threshold = Math.max(72, flashcard.getBoundingClientRect().width * 0.22);
+                var nextIndex = index;
+                if (finished.deltaX <= -threshold && index < cards.length - 1) {
+                    nextIndex++;
+                } else if (finished.deltaX >= threshold && index > 0) {
+                    nextIndex--;
+                }
+
+                if (nextIndex === index) {
+                    clearDragStyles();
+                    return;
+                }
+
+                isAnimating = true;
+                flashcard.classList.add('is-exiting');
+                flashcard.style.transform = finished.deltaX < 0 ? 'translateX(-110%)' : 'translateX(110%)';
+                flashcard.style.opacity = '0';
+
+                window.setTimeout(function() {
+                    index = nextIndex;
+                    clearDragStyles();
+                    render().catch(window.console.error).finally(function() {
+                        isAnimating = false;
+                    });
+                }, 180);
+            };
+
+            if (flashcard) {
+                flashcard.addEventListener('pointerdown', startDrag);
+                // Listen on window too, so pointerup still clears the drag if capture fails.
+                window.addEventListener('pointermove', moveDrag);
+                window.addEventListener('pointerup', function(event) {
+                    finishDrag(event, false);
+                });
+                window.addEventListener('pointercancel', function(event) {
+                    finishDrag(event, true);
+                });
+                flashcard.addEventListener('lostpointercapture', function(event) {
+                    if (pointerState && pointerState.id === event.pointerId) {
+                        cancelDrag();
+                    }
+                });
+                window.addEventListener('blur', cancelDrag);
+            }
+
+            container.addEventListener('keydown', function(event) {
+                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+                        event.target.closest('input, textarea, select, [contenteditable="true"]')) {
+                    return;
+                }
+
+                if (event.key === 'ArrowLeft' && index > 0) {
+                    event.preventDefault();
+                    moveToCard(index - 1);
+                } else if (event.key === 'ArrowRight' && index < cards.length - 1) {
+                    event.preventDefault();
+                    moveToCard(index + 1);
+                }
+            });
+
             revealButton.addEventListener('click', function() {
                 revealed = !revealed;
                 back.classList.toggle('d-none', !revealed);
@@ -119,17 +286,11 @@ define(['core/templates'], function(Templates) {
             });
 
             previousButton.addEventListener('click', function() {
-                if (index > 0) {
-                    index--;
-                    render().catch(window.console.error);
-                }
+                moveToCard(index - 1);
             });
 
             nextButton.addEventListener('click', function() {
-                if (index < cards.length - 1) {
-                    index++;
-                    render().catch(window.console.error);
-                }
+                moveToCard(index + 1);
             });
 
             render().catch(window.console.error);

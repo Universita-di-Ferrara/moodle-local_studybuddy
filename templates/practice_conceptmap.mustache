@@ -26,23 +26,63 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
     Example context (json): {}
 }}
 {{#hasroot}}
-    <div class="d-flex flex-column align-items-center w-100 local-studybuddy-conceptmap local-studybuddy-conceptmap-vertical" data-region="conceptmap">
-        <div class="mb-3 local-studybuddy-conceptmap-toolbar btn-group btn-group-sm" role="group" aria-label="{{layoutlabel}}" aria-controls="{{canvasid}}">
-            <button
-                type="button"
-                class="btn btn-outline-secondary btn-sm active"
-                data-conceptmap-layout="vertical"
-                aria-pressed="true">
-                {{verticallabel}}
-            </button>
-            <button
-                type="button"
-                class="btn btn-outline-secondary btn-sm"
-                data-conceptmap-layout="horizontal"
-                aria-pressed="false">
-                {{horizontallabel}}
-            </button>
+    <div class="d-flex flex-column align-items-center w-100 local-studybuddy-conceptmap" data-region="conceptmap">
+        <div class="mb-3 local-studybuddy-conceptmap-controls">
+            <div class="local-studybuddy-conceptmap-view-switch d-md-none btn-group" role="group" aria-label="{{viewcontrolslabel}}">
+                <button
+                    type="button"
+                    class="btn btn-outline-primary active"
+                    data-conceptmap-view="map"
+                    aria-controls="{{canvasid}}"
+                    aria-pressed="true">
+                    {{mapviewlabel}}
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    data-conceptmap-view="outline"
+                    aria-controls="{{outlineid}}"
+                    aria-pressed="false">
+                    {{outlineviewlabel}}
+                </button>
+            </div>
+            <div class="local-studybuddy-conceptmap-toolbar btn-group" role="group" aria-label="{{layoutlabel}}" aria-controls="{{canvasid}}">
+                <button
+                    type="button"
+                    class="btn btn-outline-primary active"
+                    data-conceptmap-layout="vertical"
+                    aria-pressed="true">
+                    {{verticallabel}}
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    data-conceptmap-layout="horizontal"
+                    aria-pressed="false">
+                    {{horizontallabel}}
+                </button>
+            </div>
+            <div class="local-studybuddy-conceptmap-zoom btn-group" role="group" aria-label="{{zoomcontrolslabel}}" aria-controls="{{canvasid}}">
+                <button type="button" class="btn btn-outline-primary" data-conceptmap-zoom="out" aria-label="{{zoomoutlabel}}">
+                    <span aria-hidden="true">−</span>
+                </button>
+                <button type="button" class="btn btn-outline-primary" data-conceptmap-zoom="in" aria-label="{{zoominlabel}}">
+                    <span aria-hidden="true">+</span>
+                </button>
+                <button type="button" class="btn btn-outline-primary" data-conceptmap-zoom="fit">
+                    {{fitlabel}}
+                </button>
+            </div>
         </div>
+
+        <p
+            class="w-100 mb-2 local-studybuddy-conceptmap-status d-md-none"
+            data-region="conceptmap-status"
+            data-hint="{{touchhint}}"
+            data-focusprefix="{{focusprefix}}"
+            aria-live="polite">
+            {{touchhint}}
+        </p>
 
         <div
             class="mw-100 mx-auto border rounded bg-light local-studybuddy-mindmap-canvas"
@@ -54,7 +94,19 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
             aria-label="{{nodeslabel}}">
         </div>
 
-        <details class="w-100 mw-100 mt-3 p-3 border rounded bg-light local-studybuddy-conceptmap-alternative">
+        <div class="w-100 mt-2 local-studybuddy-conceptmap-focus-actions d-md-none">
+            <button type="button" class="btn btn-primary" data-conceptmap-focus hidden>
+                {{focuslabel}}
+            </button>
+            <button type="button" class="btn btn-outline-primary" data-conceptmap-overview hidden>
+                {{overviewlabel}}
+            </button>
+        </div>
+
+        <details
+            class="w-100 mw-100 mt-3 p-3 border rounded bg-light local-studybuddy-conceptmap-alternative"
+            id="{{outlineid}}"
+            data-region="conceptmap-outline">
             <summary>{{alternativelabel}}</summary>
             <p class="my-3 local-studybuddy-conceptmap-alternative-help">{{alternativehelp}}</p>
             <ol class="m-0 pl-4 local-studybuddy-conceptmap-outline" aria-label="{{nodeslabel}}">

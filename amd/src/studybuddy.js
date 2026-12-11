@@ -263,7 +263,7 @@ define(['core/ajax', 'core/notification', 'core/str', 'core/templates'],
     var resetChatState = function(root, input) {
         setTyping(root, false);
         setChatAvailability(root, false);
-        input.focus();
+        input.focus({preventScroll: true});
     };
 
     /**

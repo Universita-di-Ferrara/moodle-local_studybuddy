@@ -164,7 +164,19 @@
 }
 
 .local-studybuddy-flashcard {
-    overflow: hidden;
+    overflow: visible;
+    touch-action: pan-y;
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out;
+}
+
+.local-studybuddy-flashcard.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+    transition: none;
+}
+
+.local-studybuddy-flashcard.is-exiting {
+    pointer-events: none;
 }
 
 .local-studybuddy-flashcards-container {
@@ -212,22 +224,38 @@
     font-size: 0.9rem;
 }
 
-.local-studybuddy-conceptmap-toolbar {
+.local-studybuddy-conceptmap-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0.5rem;
 }
 
-.local-studybuddy-conceptmap-toolbar .btn.active {
-    border-color: var(--studybuddy-accent);
-    background: var(--studybuddy-accent);
-    color: #fff;
+.local-studybuddy-conceptmap-status {
+    color: var(--studybuddy-muted);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.local-studybuddy-conceptmap-focus-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.local-studybuddy-conceptmap-focus-actions .btn {
+    flex: 1 1 auto;
+}
+
+.local-studybuddy-conceptmap [hidden] {
+    display: none;
 }
 
 .local-studybuddy-mindmap-canvas {
-    width: fit-content;
-    height: auto;
-    min-height: 0;
-    overflow: auto;
-    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    height: 62vh;
+    min-height: 20rem;
+    max-height: 36rem;
+    overflow: hidden;
 }
 
 .local-studybuddy-conceptmap-alternative summary {
@@ -260,7 +288,7 @@
     --node-gap-x: 18px;
     --node-gap-y: 8px;
     min-height: 0;
-    height: auto;
+    height: 100%;
 }
 
 .local-studybuddy-mindmap-canvas .map-container .map-canvas {
@@ -429,6 +457,20 @@
 .local-studybuddy-practice-create,
 .local-studybuddy-practice-recent {
     min-width: 0;
+}
+
+.local-studybuddy-practice-activity-main {
+    width: 100%;
+    min-width: 0;
+}
+
+.local-studybuddy-practice-activity-content {
+    width: 100%;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--studybuddy-line);
+    border-radius: 0.5rem;
+    background: var(--studybuddy-panel);
 }
 
 .local-studybuddy-practice-create > .local-studybuddy-panel,
@@ -1342,18 +1384,60 @@
         min-height: 2rem;
     }
 
-    .local-studybuddy-conceptmap-toolbar {
+    .local-studybuddy-conceptmap-controls {
         width: 100%;
     }
 
-    .local-studybuddy-conceptmap-toolbar.btn-group > .btn {
+    .local-studybuddy-conceptmap-view-switch {
+        display: flex;
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .local-studybuddy-conceptmap-view-switch > .btn {
+        flex: 1 1 50%;
+        min-height: 2.75rem;
+    }
+
+    .local-studybuddy-conceptmap-toolbar,
+    .local-studybuddy-conceptmap-zoom {
+        flex: 1 1 48%;
         min-width: 0;
+    }
+
+    .local-studybuddy-conceptmap-toolbar.btn-group > .btn,
+    .local-studybuddy-conceptmap-zoom.btn-group > .btn {
+        min-width: 0;
+        min-height: 2.75rem;
         flex: 1 1 0;
+        padding-right: 0.35rem;
+        padding-left: 0.35rem;
+        white-space: normal;
+        font-size: 0.9rem;
+    }
+
+    .local-studybuddy-conceptmap[data-conceptmap-view="outline"] .local-studybuddy-conceptmap-toolbar,
+    .local-studybuddy-conceptmap[data-conceptmap-view="outline"] .local-studybuddy-conceptmap-zoom,
+    .local-studybuddy-conceptmap[data-conceptmap-view="outline"] .local-studybuddy-conceptmap-status,
+    .local-studybuddy-conceptmap[data-conceptmap-view="outline"] .local-studybuddy-conceptmap-focus-actions {
+        display: none;
     }
 
     .local-studybuddy-mindmap-canvas {
         width: 100%;
-        min-height: 16rem;
+        height: 44vh;
+        min-height: 14rem;
+        max-height: 24rem;
+    }
+
+    @supports (height: 1svh) {
+        .local-studybuddy-mindmap-canvas {
+            height: 44svh;
+        }
+    }
+
+    .local-studybuddy-conceptmap-focus-actions .btn {
+        min-height: 2.75rem;
     }
 
     .local-studybuddy-draft-question-header,
@@ -1392,6 +1476,12 @@
     .local-studybuddy-section-nav-list,
     .local-studybuddy-tab-nav {
         gap: 0.5rem;
+    }
+
+    .local-studybuddy-section-nav .local-studybuddy-section-nav-list {
+        border: 0;
+        background-color: transparent;
+        box-shadow: none;
     }
 
     .local-studybuddy-section-nav-link,

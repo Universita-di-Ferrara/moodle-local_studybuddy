@@ -251,6 +251,7 @@ foreach ($recentrecords as $recentrecord) {
 
 $showpending = $selectedpractice && in_array($selectedpractice->status, ['pending', 'running'], true);
 $showfailed = $selectedpractice && $selectedpractice->status === 'failed';
+$showactivity = $result !== null || $showpending || $showfailed;
 $refreshurl = new moodle_url('/local/studybuddy/practice.php', [
     'courseid' => $courseid,
     'practiceid' => $practiceid,
@@ -318,6 +319,7 @@ $contextdata = [
     'pendingtitle' => get_string('generationpending:title', 'local_studybuddy'),
     'pendingdescription' => get_string('generationpending:practice', 'local_studybuddy'),
     'showfailed' => $showfailed,
+    'showactivity' => $showactivity,
     'failedtitle' => get_string('generationfailed:title', 'local_studybuddy'),
     'faileddescription' => get_string('generationfailed:practice', 'local_studybuddy'),
     'refreshurl' => $refreshurl->out(false),
