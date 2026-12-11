@@ -32,14 +32,16 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
         {{> local_studybuddy/section_nav }}
     {{/sectionnav}}
 
-    <div class="local-studybuddy-page-header mb-3 pb-2 pb-md-3">
-        <h1 class="m-0 mb-1 local-studybuddy-page-title">{{herotitle}}</h1>
-        <p class="m-0 local-studybuddy-page-copy">{{herolead}}</p>
-    </div>
+    {{^showactivity}}
+        <div class="local-studybuddy-page-header mb-3 pb-2 pb-md-3">
+            <h1 class="m-0 mb-1 local-studybuddy-page-title">{{herotitle}}</h1>
+            <p class="m-0 local-studybuddy-page-copy">{{herolead}}</p>
+        </div>
+    {{/showactivity}}
 
     {{{messagehtml}}}
 
-    {{^showresults}}
+    {{^showactivity}}
         <div class="align-items-start mb-3 local-studybuddy-practice-layout">
             <div class="local-studybuddy-practice-create">
                 {{> local_studybuddy/practice_generate_form}}
@@ -48,9 +50,9 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
                 {{> local_studybuddy/practice_recent_activities}}
             </div>
         </div>
-    {{/showresults}}
+    {{/showactivity}}
 
-    {{#showresults}}
+    {{#showactivity}}
         {{> local_studybuddy/practice_activity_view}}
-    {{/showresults}}
+    {{/showactivity}}
 </div>

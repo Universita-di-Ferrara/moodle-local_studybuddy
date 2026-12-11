@@ -87,6 +87,7 @@ class practice_renderer {
             ];
         }
         $cardsjson = json_encode($cards, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $keyboardhintid = \uniqid('local-studybuddy-flashcard-help-');
         return $output->render_from_template('local_studybuddy/practice_flashcards', [
             'hascards' => !empty($cards),
             'cards' => $cards,
@@ -99,6 +100,9 @@ class practice_renderer {
             'nextlabel' => get_string('flashcardnext', 'local_studybuddy'),
             'hintlabel' => get_string('hint', 'local_studybuddy'),
             'citationslabel' => get_string('citations', 'local_studybuddy'),
+            'cardslabel' => get_string('flashcardreview', 'local_studybuddy'),
+            'keyboardhint' => get_string('flashcardkeyboardhint', 'local_studybuddy'),
+            'keyboardhintid' => $keyboardhintid,
         ]);
     }
 
@@ -111,10 +115,12 @@ class practice_renderer {
      */
     public function render_conceptmap(\renderer_base $output, array $result): string {
         $hasroot = !empty($result['root']) && is_array($result['root']);
+        $canvasid = \uniqid('local-studybuddy-mindmap-');
 
         return $output->render_from_template('local_studybuddy/practice_conceptmap', [
             'hasroot' => $hasroot,
-            'canvasid' => \uniqid('local-studybuddy-mindmap-'),
+            'canvasid' => $canvasid,
+            'outlineid' => $canvasid . '-outline',
             'mindmapjson' => $hasroot ? json_encode(
                 $this->prepare_mindelixir_map($result['root']),
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
@@ -124,6 +130,17 @@ class practice_renderer {
             'layoutlabel' => get_string('conceptmaplayout', 'local_studybuddy'),
             'verticallabel' => get_string('conceptmaplayout:vertical', 'local_studybuddy'),
             'horizontallabel' => get_string('conceptmaplayout:horizontal', 'local_studybuddy'),
+            'zoomcontrolslabel' => get_string('conceptmapzoomcontrols', 'local_studybuddy'),
+            'zoomoutlabel' => get_string('conceptmapzoomout', 'local_studybuddy'),
+            'zoominlabel' => get_string('conceptmapzoomin', 'local_studybuddy'),
+            'fitlabel' => get_string('conceptmapfit', 'local_studybuddy'),
+            'viewcontrolslabel' => get_string('conceptmapviewcontrols', 'local_studybuddy'),
+            'mapviewlabel' => get_string('conceptmapviewmap', 'local_studybuddy'),
+            'outlineviewlabel' => get_string('conceptmapviewoutline', 'local_studybuddy'),
+            'touchhint' => get_string('conceptmapmobilehint', 'local_studybuddy'),
+            'focuslabel' => get_string('conceptmapfocus', 'local_studybuddy'),
+            'overviewlabel' => get_string('conceptmapoverview', 'local_studybuddy'),
+            'focusprefix' => get_string('conceptmapfocusprefix', 'local_studybuddy'),
             'alternativelabel' => get_string('conceptmapalternative', 'local_studybuddy'),
             'alternativehelp' => get_string('conceptmapalternative_help', 'local_studybuddy'),
             'accessibleroot' => $hasroot ? $this->prepare_accessible_node($result['root'], 1) : [],

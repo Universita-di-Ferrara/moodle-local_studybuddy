@@ -32,15 +32,26 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
     {{backlabel}}
 </a>
 
-<div class="row align-items-start local-studybuddy-practice-activity-layout">
-    <main class="col-12 col-lg-8 mb-4 mb-lg-0">
-        <div class="p-3 border rounded bg-white local-studybuddy-panel">
-            <h2 class="m-0 mb-1 local-studybuddy-section-title">{{resultsheading}}</h2>
+<section class="local-studybuddy-practice-activity-main" aria-labelledby="studybuddy-practice-activity-heading">
+    {{#showresults}}
+        <div class="local-studybuddy-practice-activity-content">
+            <h1 id="studybuddy-practice-activity-heading" class="m-0 mb-3 local-studybuddy-page-title">{{resultsheading}}</h1>
             {{{quizhtml}}}
         </div>
-    </main>
+    {{/showresults}}
 
-    <aside class="col-12 col-lg-4 d-flex flex-column local-studybuddy-practice-recent" aria-label="{{recentactivitiesheading}}">
-        {{> local_studybuddy/practice_recent_activities}}
-    </aside>
-</div>
+    {{#showpending}}
+        <section class="alert alert-info local-studybuddy-generation-alert" role="status" aria-labelledby="studybuddy-practice-activity-heading">
+            <h1 id="studybuddy-practice-activity-heading" class="m-0 mb-1 local-studybuddy-page-title">{{pendingtitle}}</h1>
+            <p class="local-studybuddy-section-copy mb-3">{{pendingdescription}}</p>
+            <a href="{{refreshurl}}" class="btn btn-outline-primary">{{refreshstatuslabel}}</a>
+        </section>
+    {{/showpending}}
+
+    {{#showfailed}}
+        <section class="alert alert-danger local-studybuddy-generation-alert" role="alert" aria-labelledby="studybuddy-practice-activity-heading">
+            <h1 id="studybuddy-practice-activity-heading" class="m-0 mb-1 local-studybuddy-page-title">{{failedtitle}}</h1>
+            <p class="local-studybuddy-section-copy mb-0">{{faileddescription}}</p>
+        </section>
+    {{/showfailed}}
+</section>

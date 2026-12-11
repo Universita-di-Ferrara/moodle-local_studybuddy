@@ -33,9 +33,14 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
      data-hide-label="{{hideanswerlabel}}"
      data-hint-label="{{hintlabel}}"
      data-citations-label="{{citationslabel}}">
-    <article class="p-4 border rounded bg-white local-studybuddy-flashcard shadow-sm">
+    <article
+        class="p-4 border rounded bg-white local-studybuddy-flashcard shadow-sm"
+        tabindex="0"
+        role="group"
+        aria-label="{{cardslabel}}"
+        aria-describedby="{{keyboardhintid}}">
         <div class="local-studybuddy-flashcard-header">
-            <span data-region="flashcard-progress" class="badge badge-light rounded-pill py-1 px-2 border local-studybuddy-flashcard-progress mb-2"></span>
+            <span data-region="flashcard-progress" class="badge badge-light rounded-pill py-1 px-2 border local-studybuddy-flashcard-progress mb-2" aria-live="polite" aria-atomic="true"></span>
         </div>
 
         <section class="d-flex align-items-center justify-content-center p-4 rounded bg-white local-studybuddy-flashcard-front">
@@ -64,6 +69,9 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
                 {{nextlabel}} &rsaquo;
             </button>
         </div>
+        <p id="{{keyboardhintid}}" class="small text-muted mt-3 mb-0 local-studybuddy-flashcard-keyboard-hint">
+            {{keyboardhint}}
+        </p>
     </article>
 </div>
 {{/hascards}}
