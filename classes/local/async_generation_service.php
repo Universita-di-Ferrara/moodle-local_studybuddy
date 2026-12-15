@@ -347,7 +347,10 @@ class async_generation_service {
         ] + $params;
 
         if ($activitytype === 'quiz' || $activitytype === 'flashcards' || $activitytype === 'h5p_flashcards') {
-            $normalised['nquestions'] = max(1, min(10, (int)($params['nquestions'] ?? 5)));
+            $normalised['nquestions'] = max(
+                1,
+                min(activity_generator::MAX_ITEMS, (int)($params['nquestions'] ?? 5))
+            );
             $normalised['difficulty'] = clean_param((string)($params['difficulty'] ?? 'medium'), PARAM_ALPHA);
         } else {
             unset($normalised['nquestions']);

@@ -28,6 +28,15 @@ use local_studybuddy\local\provider\provider_factory;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class activity_generator {
+    /** @var int Maximum number of quiz questions or flashcards per activity. */
+    public const MAX_ITEMS = 30;
+
+    /** @var int Maximum number of items requested from a provider at once. */
+    private const ITEMS_PER_REQUEST = 10;
+
+    /** @var int Initial generation plus one retry for missing or duplicate items. */
+    private const MAX_BATCH_ATTEMPTS = 2;
+
     /** @var ai_provider AI provider. */
     private ai_provider $provider;
 
@@ -60,10 +69,25 @@ class activity_generator {
      * @return array Structured activity JSON.
      */
     public function generate_activity(array $context, array $params): array {
-        $params['nquestions'] = max(1, min(10, (int)($params['nquestions'] ?? 5)));
+        $params['nquestions'] = max(1, min(self::MAX_ITEMS, (int)($params['nquestions'] ?? 5)));
         $params['difficulty'] = clean_param((string)($params['difficulty'] ?? 'medium'), PARAM_ALPHA);
         $params['activitytype'] = $this->normalise_activity_type((string)($params['activitytype'] ?? 'quiz'));
 
+        if (!in_array($params['activitytype'], ['quiz', 'flashcards'], true)) {
+            return $this->generate_single_activity($context, $params);
+        }
+
+        return $this->generate_item_batches($context, $params);
+    }
+
+    /**
+     * Generates an activity that does not use batched question or flashcard items.
+     *
+     * @param array $context Retrieved RAG context.
+     * @param array $params Generation parameters.
+     * @return array Structured activity JSON.
+     */
+    private function generate_single_activity(array $context, array $params): array {
         $prompt = $this->build_controlled_prompt($params);
         $result = $this->provider->generate($prompt, [
             'context' => $context,
@@ -71,6 +95,80 @@ class activity_generator {
         ]);
 
         return $this->normalise_activity_result($result, $params);
+    }
+
+    /**
+     * Generates quiz questions or flashcards in bounded batches.
+     *
+     * @param array $context Retrieved RAG context.
+     * @param array $params Generation parameters.
+     * @return array Complete structured activity JSON.
+     */
+    private function generate_item_batches(array $context, array $params): array {
+        $requested = $params['nquestions'];
+        $type = $params['activitytype'];
+        $key = $type === 'quiz' ? 'questions' : 'flashcards';
+        $itemkey = $type === 'quiz' ? 'questiontext' : 'front';
+        $items = [];
+        $seen = [];
+        $usage = ['input_tokens' => 0, 'output_tokens' => 0, 'total_tokens' => 0];
+        $title = '';
+
+        while (count($items) < $requested) {
+            $batchstart = count($items);
+            $batchtarget = min(self::ITEMS_PER_REQUEST, $requested - $batchstart);
+            $remaining = $batchtarget;
+            $batchcomplete = false;
+
+            for ($attempt = 0; $attempt < self::MAX_BATCH_ATTEMPTS && !$batchcomplete; $attempt++) {
+                $batchparams = $params;
+                $batchparams['nquestions'] = $remaining;
+                $batchparams['excludeditems'] = array_column($items, $itemkey);
+                $prompt = $this->build_controlled_prompt($batchparams);
+                $result = $this->provider->generate($prompt, [
+                    'context' => $context,
+                    'params' => $batchparams,
+                ]);
+                $normalised = $this->normalise_activity_result($result, $batchparams);
+                $counts = usage_tracker::token_counts($normalised['_usage'] ?? []);
+                $usage['input_tokens'] += $counts['input'];
+                $usage['output_tokens'] += $counts['output'];
+                $usage['total_tokens'] += $counts['total'];
+                unset($normalised['_usage']);
+                if ($title === '') {
+                    $title = (string)($normalised['title'] ?? '');
+                }
+
+                foreach (($normalised[$key] ?? []) as $item) {
+                    $identity = \core_text::strtolower(trim((string)($item[$itemkey] ?? '')));
+                    if ($identity === '' || isset($seen[$identity])) {
+                        continue;
+                    }
+                    $seen[$identity] = true;
+                    $items[] = $item;
+                    if (count($items) >= $requested) {
+                        break;
+                    }
+                }
+                $batchcomplete = count($items) >= $batchstart + $batchtarget;
+                if (!$batchcomplete) {
+                    $remaining = $batchstart + $batchtarget - count($items);
+                }
+            }
+
+            if (!$batchcomplete && count($items) < $requested) {
+                throw new \moodle_exception('activitygenerationincomplete', 'local_studybuddy');
+            }
+        }
+
+        $result = [
+            'activitytype' => $type,
+            'title' => $title ?: $this->normalise_title([], $params),
+            $key => array_slice($items, 0, $requested),
+            '_usage' => $usage,
+        ];
+
+        return $result;
     }
 
     /**
@@ -163,6 +261,12 @@ class activity_generator {
             '%%SCHEMA%%' => json_encode($schemas[$activitytype], JSON_UNESCAPED_UNICODE),
         ];
         $format = strtr($format, $replacements);
+
+        $excludeditems = array_filter(array_map('trim', $params['excludeditems'] ?? []));
+        if ($excludeditems) {
+            $format .= "\n" . get_string('activityavoidduplicates', 'local_studybuddy') . "\n" .
+                json_encode(array_values($excludeditems), JSON_UNESCAPED_UNICODE);
+        }
 
         $instructions = [
             prompt_config::get('activityinstructions', 'default:activityinstructions'),

@@ -499,13 +499,17 @@ if ($formdata) {
         if (!in_array($activitytype, ['quiz', 'h5p_flashcards'], true)) {
             $activitytype = 'quiz';
         }
+        $nquestions = optional_param('nquestions', 5, PARAM_INT);
+        $minimumitems = $activitytype === 'quiz' ? 4 : 1;
+        $nquestions = max(
+            $minimumitems,
+            min(\local_studybuddy\local\activity_generator::MAX_ITEMS, $nquestions)
+        );
         $params = [
             'query' => $prompt,
             'courseid' => $courseid,
             'activitytype' => $activitytype,
-            'nquestions' => $activitytype === 'quiz' ?
-                max(4, min(10, optional_param('nquestions', 5, PARAM_INT))) :
-                max(1, min(10, optional_param('nquestions', 5, PARAM_INT))),
+            'nquestions' => $nquestions,
             'difficulty' => optional_param('difficulty', 'medium', PARAM_ALPHA),
         ];
 
@@ -930,6 +934,7 @@ $pagecontext = [
     'defaultnquestions' => 5,
     'minimumquizquestions' => 4,
     'minimumflashcards' => 1,
+    'maxgenerateditems' => \local_studybuddy\local\activity_generator::MAX_ITEMS,
     'difficulties' => [
         ['value' => 'easy', 'label' => get_string('difficulty_easy', 'local_studybuddy')],
         ['value' => 'medium', 'label' => get_string('difficulty_medium', 'local_studybuddy'), 'selected' => true],
