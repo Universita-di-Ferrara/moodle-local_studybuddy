@@ -26,7 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_studybuddy';
-$plugin->release = '0.1.1';
+$plugin->release = '0.1.2';
 $plugin->version = 2026112600;
 $plugin->requires = 2024100700; // Moodle 4.5.
 $plugin->maturity = MATURITY_BETA;
