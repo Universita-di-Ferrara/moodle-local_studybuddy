@@ -23,6 +23,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['activityavoidduplicates'] = 'Do not repeat any of these questions or flashcard fronts:';
+$string['activitygenerationincomplete'] = 'The requested number of questions or flashcards could not be generated. Please try again or request fewer items.';
 $string['activitytype'] = 'Activity type';
 $string['activitytype:conceptmap'] = 'Concept map';
 $string['activitytype:conceptmap_desc'] = 'See how important ideas connect in a visual structure.';

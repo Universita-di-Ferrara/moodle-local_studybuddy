@@ -25,7 +25,7 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
     Student practice generation form.
 
-    Example context (json): {}
+    Example context (json): {"generateheading":"Create a study activity","maxgenerateditems":30}
 }}
 <div class="p-3 border rounded bg-white local-studybuddy-panel mb-0">
     <div class="d-flex align-items-center mb-4">
@@ -76,7 +76,7 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
         <div class="row align-items-end local-studybuddy-form-row" data-region="practice-dynamic-options">
             <div class="form-group col-12 col-md-6 local-studybuddy-field" data-practice-option="nquestions">
                 <label class="d-block mb-2 local-studybuddy-label" for="id_nquestions">{{nquestionslabel}}</label>
-                <input type="number" id="id_nquestions" name="nquestions" class="form-control local-studybuddy-input" value="{{defaultnquestions}}" min="1" max="10">
+                <input type="number" id="id_nquestions" name="nquestions" class="form-control local-studybuddy-input" value="{{defaultnquestions}}" min="1" max="{{maxgenerateditems}}">
             </div>
             <div class="form-group col-12 col-md-6 local-studybuddy-field" data-practice-option="difficulty">
                 <label class="d-block mb-2 local-studybuddy-label" for="id_difficulty">{{difficultylabel}}</label>

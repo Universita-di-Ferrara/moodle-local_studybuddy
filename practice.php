@@ -298,6 +298,7 @@ $contextdata = [
     'nquestionslabel' => get_string('nitems', 'local_studybuddy'),
     'difficultylabel' => get_string('difficulty', 'local_studybuddy'),
     'defaultnquestions' => 5,
+    'maxgenerateditems' => \local_studybuddy\local\activity_generator::MAX_ITEMS,
     'difficulties' => [
         ['value' => 'easy', 'label' => get_string('difficulty_easy', 'local_studybuddy')],
         ['value' => 'medium', 'label' => get_string('difficulty_medium', 'local_studybuddy'), 'selected' => true],
