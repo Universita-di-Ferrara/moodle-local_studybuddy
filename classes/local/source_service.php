@@ -49,7 +49,7 @@ class source_service {
         $this->recover_stale_jobs($courseid);
 
         $provider = $this->get_provider_name();
-        $activejob = $DB->get_record_select(
+        $activejobs = $DB->get_records_select(
             'local_studybuddy_syncjob',
             'courseid = :courseid AND provider = :provider AND status IN (:queued, :running)',
             [
@@ -58,8 +58,12 @@ class source_service {
                 'queued' => 'queued',
                 'running' => 'running',
             ],
-            'id DESC'
+            'id DESC',
+            '*',
+            0,
+            1
         );
+        $activejob = reset($activejobs) ?: null;
         if ($activejob) {
             return [
                 'jobid' => (int)$activejob->id,
