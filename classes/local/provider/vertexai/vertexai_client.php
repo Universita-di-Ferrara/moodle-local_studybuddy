@@ -35,14 +35,14 @@ class vertexai_client {
     /** @var string OAuth2 access token or equivalent principal-bearing credential. */
     private string $accesstoken;
 
-    /** @var string Base regional Vertex AI URL. */
+    /** @var string Vertex AI model generation endpoint URL. */
     private string $baseurl;
 
     /**
      * Constructor.
      *
      * @param string|null $apikey Google Cloud API key.
-     * @param string|null $baseurl Regional Vertex AI base URL.
+     * @param string|null $baseurl Vertex AI model generation endpoint URL.
      * @param string|null $accesstoken OAuth access token.
      */
     public function __construct(?string $apikey = null, ?string $baseurl = null, ?string $accesstoken = null) {
@@ -93,7 +93,7 @@ class vertexai_client {
     }
 
     /**
-     * Returns the configured regional base URL.
+     * Returns the configured Vertex AI model generation endpoint URL.
      *
      * @return string
      */
@@ -108,7 +108,7 @@ class vertexai_client {
             return $jsonbaseurl;
         }
 
-        return self::get_base_url_for_location(self::get_configured_location());
+        return self::get_base_url_for_location('eu');
     }
 
     /**
@@ -246,7 +246,7 @@ class vertexai_client {
      * @return string
      */
     public static function get_configured_generation_model(): string {
-        return (string)(get_config('local_studybuddy', 'vertexaigenerationmodel') ?: 'gemini-2.5-flash');
+        return (string)(get_config('local_studybuddy', 'vertexaigenerationmodel') ?: 'gemini-3.5-flash');
     }
 
     /**
@@ -414,11 +414,34 @@ class vertexai_client {
      */
     public function generation_path(): string {
         $projectid = rawurlencode(self::get_configured_projectid());
-        $location = rawurlencode(self::get_configured_location());
+        $location = rawurlencode($this->get_model_endpoint_location());
         $model = rawurlencode(self::get_configured_generation_model());
 
         return '/v1beta1/projects/' . $projectid . '/locations/' . $location .
             '/publishers/google/models/' . $model . ':generateContent';
+    }
+
+    /**
+     * Returns the location encoded by the configured model endpoint hostname.
+     *
+     * Multi-region endpoints require the matching multi-region in the resource path,
+     * while RAG Engine keeps using the separately configured regional location.
+     *
+     * @return string Model endpoint location.
+     */
+    private function get_model_endpoint_location(): string {
+        $host = strtolower((string)parse_url($this->baseurl, PHP_URL_HOST));
+        if ($host === 'aiplatform.googleapis.com') {
+            return 'global';
+        }
+        if (preg_match('/^aiplatform\.(eu|us)\.rep\.googleapis\.com$/', $host, $matches)) {
+            return $matches[1];
+        }
+        if (preg_match('/^([a-z0-9-]+)-aiplatform\.googleapis\.com$/', $host, $matches)) {
+            return $matches[1];
+        }
+
+        return self::get_configured_location();
     }
 
     /**
