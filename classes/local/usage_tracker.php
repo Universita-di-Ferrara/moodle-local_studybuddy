@@ -35,7 +35,7 @@ class usage_tracker {
         $settings = [
             'openai' => ['openairesponsesmodel', 'gpt-4.1'],
             'google' => ['googlegenerationmodel', 'gemini-3.5-flash'],
-            'vertexai' => ['vertexaigenerationmodel', 'gemini-2.5-flash'],
+            'vertexai' => ['vertexaigenerationmodel', 'gemini-3.5-flash'],
         ];
         if (!isset($settings[$provider])) {
             return '';

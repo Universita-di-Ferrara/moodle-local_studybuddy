@@ -209,7 +209,7 @@ if ($hassiteconfig && $ADMIN->fulltree && $settings instanceof admin_settingpage
         'local_studybuddy/vertexaigenerationmodel',
         get_string('settings:vertexaigenerationmodel', 'local_studybuddy'),
         get_string('settings:vertexaigenerationmodel_desc', 'local_studybuddy'),
-        'gemini-2.5-flash',
+        'gemini-3.5-flash',
         PARAM_TEXT
     ));
 

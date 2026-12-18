@@ -48,7 +48,11 @@ class vertexai_course_rag_service {
                 vertexai_client::get_configured_location()
             );
         }
-        $client = $client ?? new vertexai_client();
+        // RAG corpus resources are regional even when Gemini generation uses a multi-region endpoint.
+        $client = $client ?? new vertexai_client(
+            null,
+            vertexai_client::get_base_url_for_location(vertexai_client::get_configured_location())
+        );
         $this->ragapi = new vertexai_rag_api($client);
     }
 
