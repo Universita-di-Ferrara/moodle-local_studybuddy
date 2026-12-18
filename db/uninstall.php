@@ -44,7 +44,7 @@ function xmldb_local_studybuddy_uninstall(): bool {
         $filestorage->delete_area_files((int)$file->contextid, 'local_studybuddy', 'h5p_package');
     }
 
-    $stores = $DB->get_records('local_studybuddy_stores', [], '', 'courseid, provider');
+    $stores = $DB->get_records('local_studybuddy_stores', [], '', 'id, courseid, provider');
     foreach ($stores as $store) {
         try {
             if ($store->provider === 'openai') {
